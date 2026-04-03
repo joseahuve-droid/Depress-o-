@@ -1,0 +1,162 @@
+<!DOCTYPE html><html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Mapa da Depressão</title><!-- Manifest PWA --><link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#5aa9ff"><style>
+body{
+  margin:0;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:#f5f7fb;
+}
+
+.screen{
+  display:none;
+  height:100vh;
+  padding:20px;
+  box-sizing:border-box;
+}
+
+.active{display:flex;flex-direction:column;}
+
+.title{
+  font-size:22px;
+  font-weight:600;
+  margin-bottom:10px;
+}
+
+.card{
+  background:#fff;
+  border-radius:18px;
+  padding:20px;
+  box-shadow:0 8px 25px rgba(0,0,0,0.08);
+  animation:fade .4s ease;
+}
+
+@keyframes fade{
+  from{opacity:0; transform:translateY(15px);} to{opacity:1; transform:translateY(0);} }
+
+.btn{
+  margin-top:15px;
+  padding:15px;
+  border:none;
+  border-radius:14px;
+  background:#5aa9ff;
+  color:#fff;
+  font-size:16px;
+}
+
+.option{
+  background:#f0f4ff;
+  border-radius:12px;
+  padding:12px;
+  margin-top:10px;
+}
+
+.progress{
+  height:8px;
+  background:#e5e9f3;
+  border-radius:10px;
+  margin-top:10px;
+}
+
+.bar{
+  height:100%;
+  width:0%;
+  background:#5aa9ff;
+  border-radius:10px;
+  transition:.3s;
+}
+
+.result{
+  font-size:18px;
+  margin-top:15px;
+}
+</style></head><body><!-- Tela Inicial --><div id="home" class="screen active">
+  <div class="card">
+    <div class="title">Mapa da Depressão</div>
+    <p>Teste interativo para identificar sinais emocionais, físicos e possíveis causas como estresse, falta de vitaminas ou alterações hormonais.</p>
+    <button class="btn" onclick="startTest()">Iniciar Teste</button>
+  </div>
+</div><!-- Tela de Perguntas --><div id="quiz" class="screen">
+  <div class="card">
+    <div id="questionText"></div>
+    <div id="options"></div>
+    <div class="progress"><div class="bar" id="bar"></div></div>
+  </div>
+</div><!-- Tela Resultado --><div id="result" class="screen">
+  <div class="card">
+    <div class="title">Resultado</div>
+    <div id="resultText" class="result"></div>
+    <button class="btn" onclick="restart()">Refazer Teste</button>
+  </div>
+</div><script>
+const questions=[
+"Você sente tristeza frequente ou sensação de vazio?",
+"Você perdeu interesse em coisas que gostava antes?",
+"Você tem dificuldade para dormir ou dorme demais?",
+"Você sente cansaço mesmo sem esforço físico?",
+"Você tem dificuldade para se concentrar?",
+"Você sente ansiedade ou irritação constante?",
+"Mudanças no apetite ou peso recentemente?",
+"Falta de energia durante o dia?",
+"Pouco contato social ou vontade de se isolar?",
+"Baixa exposição ao sol ou possível falta de vitamina D?"
+];
+
+let index=0;
+let score=0;
+
+function startTest(){
+  document.getElementById("home").classList.remove("active");
+  document.getElementById("quiz").classList.add("active");
+  showQuestion();
+}
+
+function showQuestion(){
+  document.getElementById("questionText").innerHTML="<b>Pergunta "+(index+1)+" de "+questions.length+"</b><br><br>"+questions[index];
+  const options=document.getElementById("options");
+  options.innerHTML="";
+
+  [0,1,2,3].forEach(v=>{
+    const div=document.createElement("div");
+    div.className="option";
+    div.innerText=["Nunca","Às vezes","Frequentemente","Sempre"][v];
+    div.onclick=()=>next(v);
+    options.appendChild(div);
+  });
+
+  document.getElementById("bar").style.width=((index/questions.length)*100)+"%";
+}
+
+function next(v){
+  score+=v;
+  index++;
+  if(index<questions.length){showQuestion();}
+  else{showResult();}
+}
+
+function showResult(){
+  document.getElementById("quiz").classList.remove("active");
+  document.getElementById("result").classList.add("active");
+
+  let text="";
+  if(score<10) text="Sinais leves. Pode estar relacionado a estresse ou cansaço.";
+  else if(score<20) text="Sinais moderados. Pode envolver ansiedade, falta de vitaminas ou alterações hormonais.";
+  else text="Sinais elevados. É recomendado procurar um profissional de saúde mental.";
+
+  document.getElementById("resultText").innerText=text;
+}
+
+function restart(){
+  index=0;score=0;
+  document.getElementById("result").classList.remove("active");
+  document.getElementById("home").classList.add("active");
+}
+
+// Service Worker
+if("serviceWorker" in navigator){
+ navigator.serviceWorker.register("sw.js");
+}
+</script></body>
+</html>
